@@ -72,6 +72,9 @@ dev = [
     # Release and CI-workflow tooling
     "build",                   # `python -m build --sdist` for pre-release sanity checks
     "pyyaml>=6.0.3",           # validate .github/workflows/*.yml from the dev venv
+
+    # `tests/test_docs.py`: the docs' links and tables of contents resolve.
+    "spiritlevel>=0.2.0",
 ]
 
 [tool.coverage.run]

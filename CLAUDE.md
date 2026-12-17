@@ -71,6 +71,10 @@ python -m ruff check chandra/ tests/
 `pyproject.toml`). `flake8rc` exists only for Emacs flycheck; ruff is what CI gates on. Suppress at the
 use site with `# noqa: CODE -- reason`, never per-file.
 
+## The docs are tested
+
+**The test suite checks the docs** (`tests/test_docs.py`, with `spiritlevel`): every tracked Markdown file's links and tables of contents must resolve. So a push touching only Markdown can fail CI, and is worth watching.
+
 ## Tests and fixtures — two distinct corpora
 
 This is the non-obvious part. Test image data comes from two places with opposite trust/availability:
