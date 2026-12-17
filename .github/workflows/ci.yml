@@ -82,8 +82,12 @@ jobs:
     #
     # Linux only for now: the headless install is verified there, and the deps
     # `--no-deps` drops are the platform-specific ones. Widen once it has held.
+    #
+    # CPython only: pillow publishes a PyPy wheel per PyPy ABI, and when the runner's
+    # PyPy moves ahead of them, pip builds pillow from source and fails (PyPy 8.1,
+    # 2026-12-17). The test checks a file format, which the CPython jobs cover.
     - name: Install the SD Prompt Reader parser, headless
-      if: runner.os == 'Linux'
+      if: runner.os == 'Linux' && !startsWith(matrix.python-version, 'pypy')
       run: pdm run python -m pip install --no-deps sd-prompt-reader pillow piexif
     - name: Run tests
       run: pdm run pytest tests/ -v
