@@ -1,5 +1,7 @@
 """Tests for `chandra search` (the concordance engine)."""
 
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -134,6 +136,31 @@ def test_search_dirs_only(corpus, capsys):
     out = capsys.readouterr().out.strip().splitlines()
     # blurry is in captain.png and wizard.png (both in corpus root) -> one deduped directory
     assert out == [str(corpus)]
+
+
+def test_search_recurses_png_extensions_case_insensitively(tmp_path):
+    # The same PNG is accepted by an explicit path and by directory recursion,
+    # regardless of how its extension is capitalized.
+    nested = tmp_path / "nested"
+    nested.mkdir()
+    expected = [
+        _make_png(tmp_path / "lower.png", "a sample"),
+        _make_png(nested / "upper.PNG", "a sample"),
+        _make_png(nested / "mixed.PnG", "a sample"),
+    ]
+    _make_png(nested / "not-a-png.txt", "a sample")
+    explicit = subprocess.run(
+        [sys.executable, "-m", "chandra.cli", "search", "sample", "-d", str(expected[1])],
+        capture_output=True, text=True, check=True,
+    )
+    assert explicit.stderr == ""
+    assert explicit.stdout.splitlines() == [str(expected[1])]
+    result = subprocess.run(
+        [sys.executable, "-m", "chandra.cli", "search", "sample", "-d", str(tmp_path)],
+        capture_output=True, text=True, check=True,
+    )
+    assert result.stderr == ""
+    assert result.stdout.splitlines() == [str(path) for path in sorted(expected)]
 
 
 def test_search_reads_paths_from_stdin(corpus, capsys, monkeypatch):
