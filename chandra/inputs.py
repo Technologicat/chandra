@@ -24,7 +24,8 @@ def expand_path(path):
     """Yield image paths for a single input: a directory recurses to its PNGs (sorted), a file is itself."""
     path = Path(path)
     if path.is_dir():
-        yield from sorted(path.rglob("*.png"))
+        # Match any capitalization consistently on case-sensitive filesystems too.
+        yield from sorted(path.rglob("*.[pP][nN][gG]"))
     else:
         yield path
 
